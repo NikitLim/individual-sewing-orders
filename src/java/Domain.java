@@ -5,7 +5,9 @@ import java.util.List;
 record Customer(long id, String name, String phone) {}
 record GarmentModel(long id, String name, String description) {}
 record Measurement(long id, long orderId, String name, BigDecimal valueCm) {}
-record Material(long id, String name, String unit, long priceKopecks, BigDecimal stock) {}
+record Material(long id, String name, String unit, long priceKopecks, BigDecimal stock) {
+    boolean covers(BigDecimal required) { return stock.compareTo(required) >= 0; }
+}
 record Operation(long id, String name, long basePriceKopecks) {}
 record ProductionTask(long id, long orderId, LocalDate issuedAt, LocalDate dueDate,
                       String specification) {}
@@ -49,9 +51,6 @@ final class OrderMaterial extends OrderLine {
 
     long materialId() { return materialId; }
     @Override String label() { return "Материал"; }
-    boolean hasEnoughStock(Material material) {
-        return material.stock().compareTo(quantity()) >= 0;
-    }
 }
 
 final class OrderOperation extends OrderLine {

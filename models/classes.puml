@@ -60,6 +60,7 @@ class Material <<record>> {
   +unit() : String
   +priceKopecks() : long
   +stock() : BigDecimal
+  ~covers(required : BigDecimal) : boolean
 }
 class Operation <<record>> {
   -id : long
@@ -96,7 +97,6 @@ class OrderMaterial {
   -materialId : long
   ~materialId() : long
   ~label() : String
-  ~hasEnoughStock(material : Material) : boolean
 }
 class OrderOperation {
   -operationId : long
@@ -160,7 +160,7 @@ class OrderData <<record>> {
   +operations() : List<Operation>
   +tasks() : List<ProductionTask>
   {static} ~load(folder : Path) : OrderData
-  {static} -load(folder : Path, name : String, width : int, decode : Function) : List<T>
+  {static} -load(folder : Path, name : String, header : String, decode : Function) : List<T>
   {static} -id(cells : String[], index : int) : long
 }
 class Main {

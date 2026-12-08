@@ -29,6 +29,10 @@ final class OrderService {
         if (!order.status().equals("согласован")) {
             return new OrderResult(results, cost, null, "Заказ не согласован клиентом");
         }
+        LocalDate issuedAt = LocalDate.now(clock);
+        if (order.dueDate().isBefore(issuedAt)) {
+            return new OrderResult(results, cost, null, "Истёк срок готовности заказа");
+        }
         var customer = data.customers().stream().filter(c -> c.id() == order.customerId())
                 .findFirst().orElseThrow();
         var model = data.models().stream().filter(m -> m.id() == order.modelId())
@@ -36,7 +40,7 @@ final class OrderService {
         long taskId = data.tasks().stream().mapToLong(ProductionTask::id).max().orElse(0) + 1;
         String specification = "Изделие: " + model.name() + "; клиент: " + customer.name()
                 + "; требования: " + order.requirements();
-        var task = new ProductionTask(taskId, order.id(), LocalDate.now(clock), order.dueDate(), specification);
+        var task = new ProductionTask(taskId, order.id(), issuedAt, order.dueDate(), specification);
         return new OrderResult(results, cost, task, "");
     }
 

@@ -1,3 +1,5 @@
+import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -43,19 +45,25 @@ final class CompletenessCheck implements OrderCheck {
 final class MaterialAvailabilityCheck implements OrderCheck {
     @Override public CheckResult check(Order order, OrderData data) {
         var shortages = new ArrayList<String>();
+        var quantities = new LinkedHashMap<Long, BigDecimal>();
         for (OrderMaterial line : order.materials()) {
+            quantities.merge(line.materialId(), line.quantity(), BigDecimal::add);
+        }
+        for (var entry : quantities.entrySet()) {
+            long materialId = entry.getKey();
+            BigDecimal required = entry.getValue();
             Material found = null;
             for (Material candidate : data.materials()) {
-                if (candidate.id() == line.materialId()) {
+                if (candidate.id() == materialId) {
                     found = candidate;
                     break;
                 }
             }
             if (found == null) {
-                shortages.add(line.label() + " " + line.materialId() + ": нет в каталоге");
-            } else if (!line.hasEnoughStock(found)) {
-                shortages.add(line.label() + " " + found.id() + ": требуется "
-                        + line.quantity() + ", в наличии " + found.stock());
+                shortages.add("Материал " + materialId + ": нет в каталоге");
+            } else if (!found.covers(required)) {
+                shortages.add("Материал " + found.id() + ": требуется "
+                        + required + ", в наличии " + found.stock());
             }
         }
         return new CheckResult("Материалы", shortages, "Не хватает материалов");
