@@ -21,8 +21,14 @@ final class OrderService {
     }
 
     OrderResult evaluate(Order order, OrderData data) {
+        long taskId = data.tasks().stream().mapToLong(ProductionTask::id).max().orElse(0) + 1;
+        return evaluate(order, data, taskId, null);
+    }
+
+    OrderResult evaluate(Order order, OrderData data, long taskId, ProductionTask existing) {
         var results = checks.stream().map(check -> check.check(order, data)).toList();
         var cost = new Cost(sum(order.materials()), sum(order.operations()));
+        if (existing != null) return new OrderResult(results, cost, existing, "");
         for (CheckResult result : results) {
             if (!result.passed()) return new OrderResult(results, cost, null, result.failureReason());
         }
@@ -37,7 +43,6 @@ final class OrderService {
                 .findFirst().orElseThrow();
         var model = data.models().stream().filter(m -> m.id() == order.modelId())
                 .findFirst().orElseThrow();
-        long taskId = data.tasks().stream().mapToLong(ProductionTask::id).max().orElse(0) + 1;
         String specification = "Изделие: " + model.name() + "; клиент: " + customer.name()
                 + "; требования: " + order.requirements();
         var task = new ProductionTask(taskId, order.id(), issuedAt, order.dueDate(), specification);
