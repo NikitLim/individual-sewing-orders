@@ -1,0 +1,82 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam dpi 160
+entity "customers" as customers {
+* customer_id : BIGINT <<PK>> > 0
+* full_name : VARCHAR(200)
+* phone : VARCHAR(60)
+}
+entity "garment_models" as garment_models {
+* model_id : BIGINT <<PK>> > 0
+* name : VARCHAR(200)
+* description : VARCHAR(1000)
+}
+entity "orders" as orders {
+* order_id : BIGINT <<PK>> > 0
+* customer_id : BIGINT <<FK>>
+* model_id : BIGINT <<FK>>
+  due_date : DATE
+* status : VARCHAR(30)
+* requirements : VARCHAR(2000)
+--
+CHECK (status IN ('черновик', 'согласован', 'отклонён'))
+}
+entity "measurements" as measurements {
+* measurement_id : BIGINT <<PK>> > 0
+* order_id : BIGINT <<FK>>
+* name : VARCHAR(100)
+* value_cm : DECIMAL(12,3) > 0
+--
+UNIQUE (order_id, name)
+}
+entity "materials" as materials {
+* material_id : BIGINT <<PK>> > 0
+* name : VARCHAR(200)
+* unit : VARCHAR(20)
+* unit_price_kopecks : BIGINT >= 0
+* stock_quantity : DECIMAL(12,3) >= 0
+}
+entity "order_materials" as order_materials {
+* order_material_id : BIGINT <<PK>> > 0
+* order_id : BIGINT <<FK>>
+* material_id : BIGINT <<FK>>
+* quantity : DECIMAL(12,3) > 0
+* unit_price_kopecks : BIGINT >= 0
+}
+entity "operations" as operations {
+* operation_id : BIGINT <<PK>> > 0
+* name : VARCHAR(200)
+* base_price_kopecks : BIGINT >= 0
+}
+entity "order_operations" as order_operations {
+* order_operation_id : BIGINT <<PK>> > 0
+* order_id : BIGINT <<FK>>
+* operation_id : BIGINT <<FK>>
+* quantity : DECIMAL(12,3) > 0
+* unit_price_kopecks : BIGINT >= 0
+}
+entity "production_tasks" as production_tasks {
+* task_id : BIGINT <<PK>> identity > 0
+* order_id : BIGINT <<FK>>
+* issued_at : DATE
+* due_date : DATE
+* specification : VARCHAR(3000)
+--
+UNIQUE (order_id)
+CHECK (due_date >= issued_at)
+}
+customers ||--o{ orders : customer_id\nRESTRICT
+garment_models ||--o{ orders : model_id\nRESTRICT
+orders ||--o{ measurements : order_id\nCASCADE
+orders ||--o{ order_materials : order_id\nCASCADE
+materials ||--o{ order_materials : material_id\nRESTRICT
+orders ||--o{ order_operations : order_id\nCASCADE
+operations ||--o{ order_operations : operation_id\nRESTRICT
+orders ||--o| production_tasks : order_id\nRESTRICT
+legend bottom
+* NOT NULL; unmarked columns allow NULL
+H2 2.3.232; indexes on foreign keys are provided by H2
+endlegend
+@enduml

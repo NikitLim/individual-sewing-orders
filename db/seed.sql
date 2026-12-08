@@ -1,0 +1,26 @@
+-- Training dataset derived from the KT3 TSV fixture.
+BEGIN;
+INSERT INTO customers (customer_id, full_name, phone) VALUES (1, 'Тестовый заказчик', 'не указан');
+INSERT INTO garment_models (model_id, name, description) VALUES (1, 'Женское пальто по меркам', 'Однобортное пальто на подкладке');
+INSERT INTO orders (order_id, customer_id, model_id, due_date, status, requirements) VALUES (1001, 1, 1, '2099-12-15', 'согласован', 'Тёмно-синее пальто, индивидуальная посадка');
+INSERT INTO measurements (measurement_id, order_id, name, value_cm) VALUES (1, 1001, 'обхват груди', 92);
+INSERT INTO measurements (measurement_id, order_id, name, value_cm) VALUES (2, 1001, 'обхват талии', 74);
+INSERT INTO measurements (measurement_id, order_id, name, value_cm) VALUES (3, 1001, 'длина изделия', 104);
+INSERT INTO materials (material_id, name, unit, unit_price_kopecks, stock_quantity) VALUES (1, 'Пальтовая ткань', 'м', 230000, 12);
+INSERT INTO materials (material_id, name, unit, unit_price_kopecks, stock_quantity) VALUES (2, 'Подкладочная ткань', 'м', 60000, 10);
+INSERT INTO materials (material_id, name, unit, unit_price_kopecks, stock_quantity) VALUES (3, 'Пуговицы', 'шт.', 15000, 15);
+INSERT INTO order_materials (order_material_id, order_id, material_id, quantity, unit_price_kopecks) VALUES (1, 1001, 1, 3, 230000);
+INSERT INTO order_materials (order_material_id, order_id, material_id, quantity, unit_price_kopecks) VALUES (2, 1001, 2, 2, 60000);
+INSERT INTO order_materials (order_material_id, order_id, material_id, quantity, unit_price_kopecks) VALUES (3, 1001, 3, 5, 15000);
+INSERT INTO operations (operation_id, name, base_price_kopecks) VALUES (1, 'Конструирование лекал', 220000);
+INSERT INTO operations (operation_id, name, base_price_kopecks) VALUES (2, 'Пошив изделия', 490000);
+INSERT INTO operations (operation_id, name, base_price_kopecks) VALUES (3, 'Примерка', 80000);
+INSERT INTO order_operations (order_operation_id, order_id, operation_id, quantity, unit_price_kopecks) VALUES (1, 1001, 1, 1, 220000);
+INSERT INTO order_operations (order_operation_id, order_id, operation_id, quantity, unit_price_kopecks) VALUES (2, 1001, 2, 1, 490000);
+INSERT INTO order_operations (order_operation_id, order_id, operation_id, quantity, unit_price_kopecks) VALUES (3, 1001, 3, 1, 80000);
+INSERT INTO orders VALUES (1002, 1, 1, NULL, 'черновик', 'Заказ без мерок и срока');
+INSERT INTO orders VALUES (1003, 1, 1, DATE '2099-12-15', 'согласован', 'Дефицит ткани');
+INSERT INTO measurements VALUES (4, 1003, 'обхват груди', 92), (5, 1003, 'обхват талии', 74), (6, 1003, 'длина изделия', 104);
+INSERT INTO order_materials VALUES (4, 1003, 1, 3, 230000), (5, 1003, 1, 10, 230000);
+INSERT INTO order_operations VALUES (4, 1003, 1, 1, 220000);
+COMMIT;
