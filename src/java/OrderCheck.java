@@ -29,7 +29,7 @@ final class CompletenessCheck implements OrderCheck {
         if (data.models().stream().noneMatch(m -> m.id() == order.modelId()))
             missing.add("модель изделия");
         if (order.dueDate() == null) missing.add("срок готовности");
-        if (order.requirements().isEmpty()) missing.add("пожелания и требования");
+        if (order.requirements().isBlank()) missing.add("пожелания и требования");
         Set<String> available = order.measurements().stream()
                 .filter(m -> m.valueCm().signum() > 0)
                 .map(Measurement::name).collect(Collectors.toSet());
