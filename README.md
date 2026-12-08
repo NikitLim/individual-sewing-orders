@@ -28,7 +28,7 @@ python main.py
 python -m unittest -v test_main.py
 ```
 
-Текущая версия использует локальный JSON и не требует базы данных.
+Процедурная версия КТ2 использует локальный JSON.
 КТ3 предполагает ООП-реализацию на Java 21 (JDK 21).
 
 История изменений ведётся в Git; даты коммитов сохраняются без изменений.
@@ -38,3 +38,10 @@ python -m unittest -v test_main.py
 - [Java-код и команды запуска](src/java/README.md).
 - [Диаграмма классов UML](models/classes.png) и [исходник PlantUML](models/classes.puml).
 - [Форма взаимной рецензии](review/review.md).
+
+## КТ4 — база данных и тестирование
+
+- [Сборка, подключение H2 и запуск](src/java/README.md).
+- [Физическая модель](models/er_physical.png) и [редактируемый исходник](models/er_physical.puml).
+- [Создание схемы](db/schema.sql), [учебные данные](db/seed.sql) и [проверочные запросы](db/queries.sql).
+- [Протокол испытаний](tests/test_cases.md).
