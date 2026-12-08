@@ -1,6 +1,7 @@
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -49,16 +50,14 @@ final class MaterialAvailabilityCheck implements OrderCheck {
         for (OrderMaterial line : order.materials()) {
             quantities.merge(line.materialId(), line.quantity(), BigDecimal::add);
         }
+        var catalog = new HashMap<Long, Material>();
+        for (Material material : data.materials()) {
+            catalog.putIfAbsent(material.id(), material);
+        }
         for (var entry : quantities.entrySet()) {
             long materialId = entry.getKey();
             BigDecimal required = entry.getValue();
-            Material found = null;
-            for (Material candidate : data.materials()) {
-                if (candidate.id() == materialId) {
-                    found = candidate;
-                    break;
-                }
-            }
+            Material found = catalog.get(materialId);
             if (found == null) {
                 shortages.add("Материал " + materialId + ": нет в каталоге");
             } else if (!found.covers(required)) {
